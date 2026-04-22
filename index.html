@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Planificador Semanal</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador Semanal del Oficial</title>
+    <style>
+        :root {
+            --primary-green: #2d5a27;
+            --military-gray: #f4f4f4;
+            --estrat-red: #d9534f;
+            --lider-purple: #6f42c1;
+            --admin-blue: #007bff;
+            --fisico-orange: #fd7e14;
+            --reserva-green: #28a745;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--military-gray); 
+            margin: 0; 
+            padding: 10px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            border-top: 10px solid var(--primary-green); 
+        }
+        
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { color: var(--primary-green); text-transform: uppercase; margin: 0; font-size: 1.5rem; line-height: 1.2; }
+        
+        .firma-container { margin-top: 8px; color: var(--primary-green); }
+        .firma-nombre { font-weight: bold; font-size: 1rem; }
+        .firma-contacto { font-size: 0.85rem; margin-top: 4px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .firma-contacto a { color: var(--primary-green); text-decoration: none; border-bottom: 1px solid transparent; transition: 0.3s; }
+        .firma-contacto a:hover { border-bottom: 1px solid var(--primary-green); }
+
+        .setup-panel { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 8px; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+            gap: 12px; 
+            border: 1px solid #dee2e6; 
+            margin-bottom: 20px; 
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 0.75rem; font-weight: bold; margin-bottom: 5px; color: #444; text-transform: uppercase; }
+        
+        /* Corrección de la flecha en selectores */
+        select, input { 
+            padding: 12px; 
+            border-radius: 6px; 
+            border: 1px solid #bbb; 
+            font-size: 1rem; 
+            background-color: white;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        select {
+            padding-right: 30px; /* Espacio para la flecha */
+            cursor: pointer;
+        }
+
+        .btn-group { display: flex; gap: 10px; grid-column: 1 / -1; margin-top: 5px; }
+        .btn { padding: 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; flex: 1; font-size: 0.9rem; text-transform: uppercase; }
+        .btn-add { background: var(--primary-green); color: white; }
+        .btn-reset { background: #adb5bd; color: #333; }
+        .btn:active { transform: scale(0.98); }
+
+        .calendar-wrapper { 
+            overflow-x: auto; 
+            margin-top: 10px; 
+            border-radius: 8px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+        }
+
+        .calendar-grid { 
+            display: grid; 
+            grid-template-columns: 70px repeat(5, minmax(140px, 1fr)); 
+            gap: 1px; 
+            background: #dee2e6; 
+            border: 1px solid #dee2e6; 
+        }
+
+        .grid-header, .time-col { 
+            background: var(--primary-green); 
+            color: white; 
+            padding: 12px 5px; 
+            text-align: center; 
+            font-weight: bold; 
+            font-size: 0.75rem; 
+            text-transform: uppercase;
+        }
+
+        .grid-cell { background: white; min-height: 100px; padding: 4px; display: flex; flex-direction: column; gap: 5px; }
+
+        .block-card { 
+            border-radius: 6px; 
+            padding: 8px; 
+            color: white; 
+            font-size: 0.7rem; 
+            position: relative; 
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15); 
+            line-height: 1.3;
+        }
+
+        .delete-btn { 
+            position: absolute; 
+            top: -5px; 
+            right: -5px; 
+            background: #333; 
+            border: 2px solid white;
+            color: white; 
+            border-radius: 50%; 
+            width: 20px; 
+            height: 20px; 
+            cursor: pointer; 
+            font-size: 10px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Colores tácticos */
+        .bg-estrat { background: var(--estrat-red); }
+        .bg-lider { background: var(--lider-purple); }
+        .bg-admin { background: var(--admin-blue); }
+        .bg-fisico { background: var(--fisico-orange); }
+        .bg-reserva { background: var(--reserva-green); }
+
+        .actions { margin-top: 25px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .btn-action { 
+            padding: 12px 20px; 
+            border-radius: 30px; 
+            border: none; 
+            color: white; 
+            font-weight: bold; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 0.85rem;
+            width: 100%;
+            max-width: 250px;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.3rem; }
+            .setup-panel { grid-template-columns: 1fr 1fr; }
+            .form-group-full { grid-column: span 2; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Planificador Semanal del Oficial</h1>
+        <div class="firma-container">
+            <div class="firma-nombre">Desarrollado por: Dr. Manlio Ceroni</div>
+            <div class="firma-contacto">
+                <a href="https://ceronicomunica.com" target="_blank">ceronicomunica.com</a>
+                <span>|</span>
+                <a href="mailto:ceronicomunica@gmail.com">ceronicomunica@gmail.com</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="setup-panel">
+        <div class="form-group form-group-full">
+            <label>Tipo de Bloque</label>
+            <select id="type">
+                <option value="estrat">🎯 Bloque Estratégico</option>
+                <option value="lider">👥 Bloque de Liderazgo</option>
+                <option value="admin">📋 Bloque Administrativo</option>
+                <option value="fisico">🏃 Entrenamiento Físico</option>
+                <option value="reserva">🆘 Bloque de Reserva</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Día</label>
+            <select id="day">
+                <option value="1">Lunes</option>
+                <option value="2">Martes</option>
+                <option value="3">Miércoles</option>
+                <option value="4">Jueves</option>
+                <option value="5">Viernes</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Inicio</label>
+            <input type="time" id="start" value="08:00">
+        </div>
+        <div class="form-group">
+            <label>Fin</label>
+            <input type="time" id="end" value="09:00">
+        </div>
+        <div class="form-group form-group-full">
+            <label>Detalles / Misión del Bloque</label>
+            <input type="text" id="details" placeholder="Ej: Revisar plan de instrucción...">
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-add" onclick="addBlock()">Proteger Bloque</button>
+            <button class="btn btn-reset" onclick="resetAll()">Reiniciar Plan</button>
+        </div>
+    </div>
+
+    <div class="calendar-wrapper">
+        <div class="calendar-grid" id="grid">
+            <div class="grid-header">HORA</div>
+            <div class="grid-header">LUN</div>
+            <div class="grid-header">MAR</div>
+            <div class="grid-header">MIE</div>
+            <div class="grid-header">JUE</div>
+            <div class="grid-header">VIE</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-action" style="background:#ffc107; color:black" onclick="initNotifications()">🔔 Activar Alertas</button>
+        <button class="btn-action" style="background:#4285F4" onclick="exportToCalendar()">📅 Guardar en Calendario</button>
+        <button class="btn-action" style="background:#25D366" onclick="shareWA()">💬 Compartir WhatsApp</button>
+    </div>
+</div>
+
+<script>
+    const hours = ["06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+    let blocks = [];
+
+    function initGrid() {
+        const grid = document.getElementById('grid');
+        const headers = Array.from(grid.querySelectorAll('.grid-header'));
+        grid.innerHTML = '';
+        headers.forEach(h => grid.appendChild(h));
+
+        hours.forEach(h => {
+            const hLabel = document.createElement('div');
+            hLabel.className = 'time-col';
+            hLabel.innerText = h;
+            grid.appendChild(hLabel);
+            for(let d=1; d<=5; d++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.id = `d${d}-h${h.replace(':','')}`;
+                grid.appendChild(cell);
+            }
+        });
+    }
+
+    function addBlock() {
+        const typeSelect = document.getElementById('type');
+        const type = typeSelect.value;
+        const typeLabel = typeSelect.options[typeSelect.selectedIndex].text;
+        const day = document.getElementById('day').value;
+        const start = document.getElementById('start').value;
+        const end = document.getElementById('end').value;
+        const details = document.getElementById('details').value;
+        const id = Date.now();
+
+        blocks.push({ id, type, typeLabel, day, start, end, details });
+        renderBlocks();
+        document.getElementById('details').value = "";
+    }
+
+    function renderBlocks() {
+        document.querySelectorAll('.grid-cell').forEach(c => c.innerHTML = '');
+        blocks.forEach(b => {
+            const cellId = `d${b.day}-h${b.start.split(':')[0]}00`;
+            const cell = document.getElementById(cellId);
+            if(cell) {
+                const card = document.createElement('div');
+                card.className = `block-card bg-${b.type}`;
+                card.innerHTML = `<button class="delete-btn" onclick="removeBlock(${b.id})">✕</button>
+                                  <strong>${b.typeLabel}</strong><br>
+                                  <small>${b.start} - ${b.end}</small>
+                                  ${b.details ? `<div style="font-size:9px; margin-top:4px; border-top:1px solid rgba(255,255,255,0.3); padding-top:2px;">${b.details}</div>` : ''}`;
+                cell.appendChild(card);
+            }
+        });
+    }
+
+    function removeBlock(id) {
+        blocks = blocks.filter(b => b.id !== id);
+        renderBlocks();
+    }
+
+    function resetAll() {
+        if(confirm("¿Desea iniciar una nueva planificación desde cero?")) {
+            blocks = [];
+            renderBlocks();
+        }
+    }
+
+    function initNotifications() {
+        if (!("Notification" in window)) return alert("Este dispositivo no soporta notificaciones.");
+        Notification.requestPermission().then(perm => {
+            if(perm === "granted") {
+                alert("Alertas activadas. Recibirá avisos al iniciar sus bloques.");
+                setInterval(() => {
+                    const now = new Date();
+                    const hhmm = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+                    blocks.forEach(b => {
+                        if(b.start === hhmm) new Notification("PLANIFICADOR: " + b.typeLabel, { body: b.details || "Iniciando bloque protegido." });
+                    });
+                }, 60000);
+            }
+        });
+    }
+
+    function exportToCalendar() {
+        let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Dr. Manlio Ceroni//Planificador Oficial//ES\n";
+        blocks.forEach(b => {
+            ics += `BEGIN:VEVENT\nSUMMARY:${b.typeLabel}\nDESCRIPTION:${b.details}\nDTSTART:20260427T${b.start.replace(':','')}00\nDTEND:20260427T${b.end.replace(':','')}00\nEND:VEVENT\n`;
+        });
+        ics += "END:VCALENDAR";
+        const blob = new Blob([ics], {type: 'text/calendar'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = "Mi_Semana_Oficial.ics";
+        link.click();
+    }
+
+    function shareWA() {
+        let msg = "*PLANIFICACIÓN SEMANAL DEL OFICIAL*\n_Metodología Dr. Manlio Ceroni_\n\n";
+        blocks.sort((a,b) => a.day - b.day || a.start.localeCompare(b.start)).forEach(b => {
+            const dias = ["", "Lun", "Mar", "Mie", "Jue", "Vie"];
+            msg += `📅 *${dias[b.day]}* | ${b.start}-${b.end}\n📌 *${b.typeLabel}*\n📝 ${b.details || 'Sin detalles'}\n\n`;
+        });
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+    }
+
+    initGrid();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
